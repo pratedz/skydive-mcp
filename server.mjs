@@ -22,6 +22,12 @@ const HINTS = {
   skydive_not_running: "Open Skydive from the ChatGPT app first.",
   box_has_text: "The Skydive box holds text that may be the user's. Nothing was sent. Ask them to clear it.",
   busy: "Skydive is still busy. Nothing was sent. Try again later.",
+  voice_stuck: "Skydive's microphone may be on. Nothing was sent. Tell the user now: choose Session > Stop Voice in Skydive.",
+  voice_unavailable: "Skydive could not start voice mode, which is needed for a second to unlock its box. Nothing was sent. Check its microphone permission.",
+  needs_voice: "Skydive's box only accepts programs after voice mode, and SKYDIVE_MCP_MIC=0 forbids that. Nothing was sent.",
+  box_not_found: "Skydive did not open its box. Nothing was sent. Try again.",
+  no_focus: "The Skydive box did not take the keyboard. Nothing was sent. Try again, or click the box once.",
+  box_changed: "The text in the Skydive box changed while the task was going in. Nothing was sent. Try again.",
   helper_missing: "Build the helper: npm run build",
   declined: "The user did not approve this task. Nothing was sent. Do not retry without asking them.",
 };
@@ -31,7 +37,7 @@ function helper(command, input) {
   return new Promise((resolve, reject) => {
     const child = spawn(HELPER, [command], { stdio: ["pipe", "pipe", "ignore"] });
     let out = "";
-    const timer = setTimeout(() => child.kill("SIGKILL"), 30_000);
+    const timer = setTimeout(() => child.kill("SIGKILL"), 60_000);
     child.stdout.on("data", (d) => (out += d));
     child.stdin.on("error", () => {});
     child.on("error", () => { clearTimeout(timer); reject(new Fail("helper_missing")); });
@@ -119,6 +125,7 @@ async function run({ task, app, wait_seconds = 50, queue_seconds = 30 }) {
     await sleep(200);
   }
   const id = newId();
+  let mic_ms;
   try {
     for (;;) {
       const s = await helper("status");
@@ -128,7 +135,7 @@ async function run({ task, app, wait_seconds = 50, queue_seconds = 30 }) {
     }
     if (app) await openApp(app);
     try {
-      await helper("send", { request: buildRequest(task, id, app) });
+      ({ mic_ms } = await helper("send", { request: buildRequest(task, id, app), mic: process.env.SKYDIVE_MCP_MIC !== "0" }));
     } catch (e) {
       // The helper may have died after Return. Skydive's own record decides whether the task went out.
       await sleep(500);
@@ -139,7 +146,7 @@ async function run({ task, app, wait_seconds = 50, queue_seconds = 30 }) {
   } finally {
     unlock();
   }
-  return result(id, clamp(wait_seconds, 0, 600));
+  return { ...(await result(id, clamp(wait_seconds, 0, 600))), ...(mic_ms ? { mic_ms } : {}) };
 }
 const clamp = (n, lo, hi) => Math.min(Math.max(Number(n) || 0, lo), hi);
 
@@ -174,7 +181,7 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
   if (m?.id === undefined || !m.method) return;
   const { id, method, params } = m;
   if (method === "initialize")
-    return send({ id, result: { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "skydive-mcp", version: "0.2.0" } } });
+    return send({ id, result: { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "skydive-mcp", version: "0.2.1" } } });
   if (method === "ping") return send({ id, result: {} });
   if (method === "tools/list")
     return send({ id, result: { tools: Object.entries(TOOLS).map(([name, t]) => ({ name, description: t.description, inputSchema: t.inputSchema, annotations: t.annotations })) } });

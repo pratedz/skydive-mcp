@@ -87,6 +87,9 @@ Skydive uses your real Mac and your logged-in accounts, so the limits are plain:
   permission settings are the check. If you run it with permissions bypassed, nothing asks you.
 - **Want a second check?** Set `SKYDIVE_MCP_ASK=1` for this server. A dialog on your Mac then asks before tasks with words such
   as *send*, *delete*, *buy*, *ส่ง* or *ลบ*. Unusual wording can get past it.
+- **Your microphone may turn on for about a second.** Skydive's box only accepts programs after voice mode, so the server
+  sometimes starts voice and turns it off again before it types. It checks that the mic is off, and sends nothing if it can't
+  confirm that. Results show `mic_ms` when this happened. Set `SKYDIVE_MCP_MIC=0` to forbid it; some tasks will then not start.
 - **Passwords, codes and card numbers are refused.**
 - **Check important results yourself.** The answer is what Skydive reports.
 - **It is experimental.** Skydive has no public API, so an update can break this. Codex setup is not tested yet.
