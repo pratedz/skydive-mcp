@@ -11,14 +11,14 @@ One request in, the whole job done in [OpenAI Skydive](https://openai.com/index/
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![macOS](https://img.shields.io/badge/macOS-only-black)
 
-**[Install in 1 minute](#install)** · [See it work](#see-it-work) · [Stay in control](#you-stay-in-control)
+**[Quick install](#install)** · [See it work](#see-it-work) · [Stay in control](#you-stay-in-control)
 
 </div>
 
 ---
 
 > **This repository was created by the tool inside it.**
-> Claude sent one task. Skydive opened the GitHub page in Safari, checked the name, clicked *Create repository* and
+> Claude sent one task. In Safari, Skydive checked the new repository's details, clicked *Create repository* and
 > returned the link. It took 16 seconds. Then it published this README the same way.
 
 ## Your agent is brilliant, until it meets a button
@@ -53,10 +53,10 @@ Now swap Calculator for the apps you use every day:
 | | |
 |---|---|
 | 💬 **Real answers** | Get the result as text, not "I think it worked". The answer must match that exact task in Skydive's own record. |
-| 🛑 **You approve what matters** | Sending, posting, deleting, buying? A dialog asks you first. Your agent can't click it for you. |
+| ⚡ **No extra pop-ups** | Your agent asks, Skydive acts. Claude Code and Codex already have their own permission settings. Want a second check? [Turn it on](#you-stay-in-control). |
 | 🚦 **No fighting over the mouse** | Several agents can share one Mac. Each waits its turn, and waits for you too. |
 | ✍️ **Your words are safe** | Already typing in the Skydive box? It leaves your text alone. |
-| 🇹🇭 **Speaks Thai** | The safety check understands English and Thai. สั่งงานเป็นภาษาไทยได้เลย |
+| 🇹🇭 **Thai built in** | The password check and the optional dialog understand English and Thai. |
 | 🪶 **Tiny** | Three source files. No packages to install. Read all of it over a coffee. |
 
 ## Install
@@ -83,8 +83,10 @@ Allow the app that runs your agent in **System Settings > Privacy & Security > A
 
 Skydive uses your real Mac and your logged-in accounts, so the limits are plain:
 
-- **Risky tasks need your click.** The check looks for words such as *send*, *delete*, *buy*, *ส่ง* or *ลบ*. It is a safety
-  net, not a sandbox: unusual wording can get past it.
+- **It does not ask before it acts.** Sending, deleting and buying run as soon as your agent asks. Your AI client's
+  permission settings are the check. If you run it with permissions bypassed, nothing asks you.
+- **Want a second check?** Set `SKYDIVE_MCP_ASK=1` for this server. A dialog on your Mac then asks before tasks with words such
+  as *send*, *delete*, *buy*, *ส่ง* or *ลบ*. Unusual wording can get past it.
 - **Passwords, codes and card numbers are refused.**
 - **Check important results yourself.** The answer is what Skydive reports.
 - **It is experimental.** Skydive has no public API, so an update can break this. Codex setup is not tested yet.

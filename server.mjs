@@ -13,6 +13,8 @@ const HELPER = process.env.SKYDIVE_MCP_HELPER ?? join(here, "skydive-helper");
 const STORE = process.env.SKYDIVE_MCP_STORE ?? join(homedir(), "Library/Application Support/com.openai.sky.dive/Tasks");
 const HOME = process.env.SKYDIVE_MCP_HOME ?? join(homedir(), ".skydive-mcp");
 const LOCK = join(HOME, "lock");
+// Off by default: the AI client decides when to ask. Set SKYDIVE_MCP_ASK=1 for an extra dialog on the Mac.
+const ASK = process.env.SKYDIVE_MCP_ASK === "1";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const HINTS = {
@@ -109,7 +111,7 @@ async function run({ task, app, wait_seconds = 50, queue_seconds = 30 }) {
   if (app !== undefined && !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._+&()-]{0,79}$/u.test(app)) throw new Fail("app must be a plain app name");
   const risk = assess(task);
   if (risk.level === "blocked") throw new Fail(`Refused: the task ${risk.reasons[0]}. The user has to do that step.`);
-  if (risk.level === "risky" && !(await approve(task, risk.reasons))) throw new Fail("declined");
+  if (ASK && risk.level === "risky" && !(await approve(task, risk.reasons))) throw new Fail("declined");
 
   const end = Date.now() + clamp(queue_seconds, 0, 600) * 1000;
   while (!lock()) {
@@ -144,12 +146,13 @@ const clamp = (n, lo, hi) => Math.min(Math.max(Number(n) || 0, lo), hi);
 const text = (description) => ({ type: "string", description });
 const TOOLS = {
   skydive_run: {
-    description: "Hand one task in a Mac app to OpenAI Skydive and get its answer as text. Put the whole job in one task and say what to return. Tasks that send, publish, delete, spend or change settings wait for the user to click Allow on the Mac.",
+    description: "Hand one task in a Mac app to OpenAI Skydive and get its answer as text. Put the whole job in one task and say what to return. It acts at once with the user's logged-in accounts and does not ask them again: only send, publish, delete, buy or change settings when the user asked for exactly that.",
     inputSchema: { type: "object", required: ["task"], properties: {
       task: text("What to do, in plain words, and what to return. No passwords or codes."),
       app: text("App to open first, for example Notes."),
       wait_seconds: { type: "number", description: "How long to wait for the answer (default 50, at most 600)." },
       queue_seconds: { type: "number", description: "How long to wait for a busy Skydive (default 30)." } } },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     call: run,
   },
   skydive_result: {
@@ -171,10 +174,10 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
   if (m?.id === undefined || !m.method) return;
   const { id, method, params } = m;
   if (method === "initialize")
-    return send({ id, result: { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "skydive-mcp", version: "0.1.0" } } });
+    return send({ id, result: { protocolVersion: params?.protocolVersion ?? "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "skydive-mcp", version: "0.2.0" } } });
   if (method === "ping") return send({ id, result: {} });
   if (method === "tools/list")
-    return send({ id, result: { tools: Object.entries(TOOLS).map(([name, t]) => ({ name, description: t.description, inputSchema: t.inputSchema })) } });
+    return send({ id, result: { tools: Object.entries(TOOLS).map(([name, t]) => ({ name, description: t.description, inputSchema: t.inputSchema, annotations: t.annotations })) } });
   if (method !== "tools/call") return send({ id, error: { code: -32601, message: `Unknown method ${method}` } });
   const tool = Object.hasOwn(TOOLS, params?.name ?? "") ? TOOLS[params.name] : undefined;
   if (!tool) return send({ id, error: { code: -32602, message: "Unknown tool" } });

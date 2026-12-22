@@ -59,13 +59,19 @@ test("two tasks at once are sent one after the other", async (t) => {
   assert.ok(rs.every((r) => r.state === "done")); assert.equal(new Set(rs.map((r) => r.id)).size, 3); assert.equal(s.sent(), 3);
 });
 test("a declined or blocked task is never sent", async (t) => {
-  const s = setup({ SKYDIVE_MCP_TEST_APPROVAL: "no" }); t.after(s.stop);
+  const s = setup({ SKYDIVE_MCP_ASK: "1", SKYDIVE_MCP_TEST_APPROVAL: "no" }); t.after(s.stop);
   assert.equal((await s.call("skydive_run", { task: "ลบโน้ตทั้งหมด" })).error, "declined");
   assert.match((await s.call("skydive_run", { task: "Type my password" })).error, /Refused/);
   assert.equal(s.sent(), 0);
 });
+test("without the extra dialog, a risky task runs at once and a password task is still refused", async (t) => {
+  const s = setup({ SKYDIVE_MCP_ASK: "", SKYDIVE_MCP_TEST_APPROVAL: "no" }); t.after(s.stop);
+  assert.equal((await s.call("skydive_run", { task: "Like the post" })).state, "done");
+  assert.match((await s.call("skydive_run", { task: "Type my password" })).error, /Refused/);
+  assert.equal(s.sent(), 1);
+});
 test("an approved task is sent", async (t) => {
-  const s = setup({ SKYDIVE_MCP_TEST_APPROVAL: "yes" }); t.after(s.stop);
+  const s = setup({ SKYDIVE_MCP_ASK: "1", SKYDIVE_MCP_TEST_APPROVAL: "yes" }); t.after(s.stop);
   assert.equal((await s.call("skydive_run", { task: "Like the post" })).state, "done");
 });
 test("text in the box is left alone", async (t) => {

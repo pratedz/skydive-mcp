@@ -1,6 +1,6 @@
 {
   "name": "skydive-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server that hands Mac tasks to OpenAI Skydive and returns its answer. Unofficial.",
   "type": "module",
   "license": "MIT",
