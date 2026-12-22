@@ -1,22 +1,63 @@
-# skydive-mcp
+<div align="center">
 
-Let Claude Code, Codex or any MCP client hand a Mac task to [OpenAI Skydive](https://openai.com/index/meet-skydive/) and get
-the answer back as text.
+# 🪂 Skydive MCP
+
+### Your AI agent can write the code. Now it can click the buttons too.
+
+Give Claude Code or Codex a pair of hands on your Mac.<br>
+One request in, the whole job done in [OpenAI Skydive](https://openai.com/index/meet-skydive/), one clear answer back.
+
+[![Release](https://img.shields.io/github/v/release/pratedz/skydive-mcp)](https://github.com/pratedz/skydive-mcp/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![macOS](https://img.shields.io/badge/macOS-only-black)
+
+**[Install in 1 minute](#install)** · [See it work](#see-it-work) · [Stay in control](#you-stay-in-control)
+
+</div>
+
+---
+
+> **This repository was created by the tool inside it.**
+> Claude sent one task. Skydive opened the GitHub page in Safari, checked the name, clicked *Create repository* and
+> returned the link. It took 16 seconds. Then it published this README the same way.
+
+## Your agent is brilliant, until it meets a button
+
+It can refactor your app, but it can't press *Create* in a window that has no API. So you become the hands: copy, switch,
+click, paste, go back, explain what happened.
+
+Skydive MCP takes that part over. Your agent describes the job, Skydive does it on your real Mac, and the result comes back
+as text your agent can use right away.
+
+## See it work
 
 ```text
-You:     What is 311 + 137? Use the Calculator app.
-Agent:   skydive_run { app: "Calculator", task: "Compute 311 + 137 and return the number." }
-Result:  { "state": "done", "answer": "448" }
+You     Add 311 and 137 in Calculator.
+
+Agent   skydive_run {
+          app:  "Calculator",
+          task: "Compute 311 + 137 and return the number."
+        }
+
+Result  { "state": "done", "answer": "448" }
 ```
 
-- **Returns the answer.** It reads Skydive's own record of that exact task. No match means no success.
-- **Asks before risky tasks.** Sending, posting, liking, deleting, buying or changing settings opens a dialog on your Mac.
-  The check understands English and Thai. The agent cannot approve its own task.
-- **Waits its turn.** Several agents can use it at once. It also waits while you use Skydive yourself.
-- **Leaves your text alone.** It never overwrites something you typed in the Skydive box.
-- **Small.** One Swift file, two JavaScript files, no packages to install.
+Now swap Calculator for the apps you use every day:
 
-Experimental and unofficial. Not affiliated with OpenAI.
+- *"Make a new note with today's meeting points."*
+- *"Read the total in the open Numbers sheet and tell me."*
+- *"Open this app's settings and list what is turned on."*
+
+## Why you'll keep it installed
+
+| | |
+|---|---|
+| 💬 **Real answers** | Get the result as text, not "I think it worked". The answer must match that exact task in Skydive's own record. |
+| 🛑 **You approve what matters** | Sending, posting, deleting, buying? A dialog asks you first. Your agent can't click it for you. |
+| 🚦 **No fighting over the mouse** | Several agents can share one Mac. Each waits its turn, and waits for you too. |
+| ✍️ **Your words are safe** | Already typing in the Skydive box? It leaves your text alone. |
+| 🇹🇭 **Speaks Thai** | The safety check understands English and Thai. สั่งงานเป็นภาษาไทยได้เลย |
+| 🪶 **Tiny** | Three source files. No packages to install. Read all of it over a coffee. |
 
 ## Install
 
@@ -28,37 +69,60 @@ npm run build
 claude mcp add -s user skydive -- node "$PWD/server.mjs"
 ```
 
-For Codex: `codex mcp add skydive -- node "$PWD/server.mjs"`
+Using Codex? Replace the last line with:
 
-Then allow the app that runs your agent in **System Settings > Privacy & Security > Accessibility**.
+```bash
+codex mcp add skydive -- node "$PWD/server.mjs"
+```
 
-## Tools
+Allow the app that runs your agent in **System Settings > Privacy & Security > Accessibility**, start a new chat, and say:
+
+> **Use Skydive to add 311 and 137 in Calculator.**
+
+## You stay in control
+
+Skydive uses your real Mac and your logged-in accounts, so the limits are plain:
+
+- **Risky tasks need your click.** The check looks for words such as *send*, *delete*, *buy*, *ส่ง* or *ลบ*. It is a safety
+  net, not a sandbox: unusual wording can get past it.
+- **Passwords, codes and card numbers are refused.**
+- **Check important results yourself.** The answer is what Skydive reports.
+- **It is experimental.** Skydive has no public API, so an update can break this. Codex setup is not tested yet.
+
+More in [SECURITY.md](SECURITY.md).
+
+## Four tools, nothing to learn
 
 | Tool | What it does |
 |---|---|
-| `skydive_run` | Runs one task and returns the answer. Options: `app`, `wait_seconds`, `queue_seconds` |
-| `skydive_result` | Gets the answer of a task that was still running |
-| `skydive_status` | Says whether Skydive is open and free |
-| `skydive_stop` | Stops what Skydive is doing now |
+| `skydive_run` | Does one task and returns the answer |
+| `skydive_result` | Picks up the answer of a longer task |
+| `skydive_status` | Says whether Skydive is free |
+| `skydive_stop` | Stops Skydive now |
 
-States: `done` · `failed` · `running` · `unverified` (finished without a readable answer) · `not_found`.
+**Pro tip:** put the whole job in one task and say what to return. One big task beats five small ones.
 
-**Tip:** put the whole job in one task and say what to return. Each task costs a few extra seconds.
+<details>
+<summary>Options and result states</summary>
 
-## Limits
+`skydive_run` takes `task`, and optionally `app`, `wait_seconds` (default 50) and `queue_seconds` (default 30).
 
-- The answer is what Skydive says it did. Check important results yourself.
-- The risk check looks for words. It is a safety net, not a sandbox, and only knows English and Thai.
-- Tasks that mention passwords, codes or card numbers are refused.
-- Skydive has no public API. This reads its window and its local task file, so a Skydive update can break it.
-- Mac only.
+`done` · `failed` · `running` · `unverified` (finished without a readable answer) · `not_found`
 
-## Development
+</details>
 
-```bash
-npm test
-```
+## Help it land
 
-The tests use a fake Skydive and never touch your screen. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+- ⭐ **Star it** if it saved you a click.
+- 🐛 **[Tell me what broke](https://github.com/pratedz/skydive-mcp/issues)**, with your macOS and Skydive versions.
+- 🌏 **Add your language** to the safety check. It's a great first contribution: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-[MIT](LICENSE)
+Run the tests with `npm test`. They use a fake Skydive and never touch your screen.
+
+---
+
+<div align="center">
+
+[MIT](LICENSE) · Unofficial, not affiliated with OpenAI
+
+</div>
