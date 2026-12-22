@@ -1,0 +1,14 @@
+{
+  "name": "skydive-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that hands Mac tasks to OpenAI Skydive and returns its answer. Unofficial.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "skydive-mcp": "server.mjs" },
+  "engines": { "node": ">=22.13" },
+  "os": ["darwin"],
+  "scripts": {
+    "build": "xcrun swiftc -O helper.swift -o skydive-helper",
+    "test": "node --test test/*.test.mjs"
+  }
+}
